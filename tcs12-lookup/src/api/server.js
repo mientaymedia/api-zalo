@@ -9,6 +9,8 @@
  */
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
 import { KhoTrongBoNho } from '../core/store.js';
 import { CongZnsGiaLap } from '../core/zns.js';
 import { DichVuTraCuu } from '../core/tracuu.js';
@@ -29,8 +31,11 @@ if (fileBanGhi) {
   console.log(`Đã nạp ${n} hồ sơ từ ${fileBanGhi}`);
 }
 
+const thuMuc = dirname(fileURLToPath(import.meta.url));
+const widgetHtml = readFileSync(join(thuMuc, '../widget/tra-cuu.html'), 'utf8');
+
 const zns = new CongZnsGiaLap({ nhatKyRa: (d) => console.log(d) });
-const xuLy = taoUngDung({ dichVu: new DichVuTraCuu({ kho, zns, khoaBiMat }), kho });
+const xuLy = taoUngDung({ dichVu: new DichVuTraCuu({ kho, zns, khoaBiMat }), kho, widgetHtml });
 
 createServer(async (yc, tl) => {
   const url = `http://${yc.headers.host ?? 'localhost'}${yc.url}`;
@@ -50,5 +55,6 @@ createServer(async (yc, tl) => {
   console.log('  POST /tra-cuu/bat-dau   { loaiNnt, mst, sdt4so }');
   console.log('  POST /tra-cuu/xac-thuc  { maPhien, otp }');
   console.log('  POST /tra-cuu/gui-lai   { maPhien }');
+  console.log('  GET  /widget            giao diện tra cứu');
   console.log('  GET  /health');
 });

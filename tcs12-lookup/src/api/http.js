@@ -52,7 +52,7 @@ async function docThanJson(req) {
 /**
  * @param {{dichVu: import('../core/tracuu.js').DichVuTraCuu, kho: object}} phuThuoc
  */
-export function taoUngDung({ dichVu, kho }) {
+export function taoUngDung({ dichVu, kho, widgetHtml = null }) {
   /** @param {Request} req */
   return async function xuLy(req) {
     const url = new URL(req.url);
@@ -60,10 +60,29 @@ export function taoUngDung({ dichVu, kho }) {
 
     if (req.method === 'OPTIONS') return traLoiPreflight();
 
+    // Widget do backend phục vụ, không dán thẳng vào Mineflow: cập nhật giao diện
+    // chỉ cần deploy lại backend, mini app không phải sửa. Trang Mineflow chỉ giữ
+    // một đoạn nạp ngắn (xem src/widget/nap.html).
+    if (duongDan === '/widget' && req.method === 'GET') {
+      if (!widgetHtml) return json({ ok: false, thongBao: 'Chưa nạp widget.' }, 404);
+      return new Response(widgetHtml, {
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'access-control-allow-origin': '*',
+          'cache-control': 'public, max-age=300',
+          'x-content-type-options': 'nosniff',
+        },
+      });
+    }
+
     if (duongDan === '/health' && req.method === 'GET') {
       return json({ ok: true, soHoSo: kho.nnt?.size ?? null, luc: new Date().toISOString() });
     }
 
+    const DUONG_DAN_POST = ['/tra-cuu/bat-dau', '/tra-cuu/xac-thuc', '/tra-cuu/gui-lai'];
+    if (!DUONG_DAN_POST.includes(duongDan)) {
+      return json({ ok: false, thongBao: 'Không có đường dẫn này.' }, 404);
+    }
     if (req.method !== 'POST') {
       return json({ ok: false, thongBao: 'Phương thức không được hỗ trợ.' }, 405);
     }

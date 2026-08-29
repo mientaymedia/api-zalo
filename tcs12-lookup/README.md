@@ -4,9 +4,9 @@ Chuẩn hóa và đồng bộ dữ liệu người nộp thuế cho Zalo Mini Ap
 **Thuế cơ sở 12 tỉnh Phú Thọ** — địa bàn 11 xã/phường, khoảng 6.600 hồ sơ
 (4.193 doanh nghiệp/tổ chức và 2.431 hộ kinh doanh).
 
-Đây là **giai đoạn 1** của dự án: đưa dữ liệu từ Google Sheet về dạng sạch,
-có chỉ mục, và chỉ ra những dòng cần đơn vị sửa. Phần API tra cứu, OTP và ZNS
-nằm ở giai đoạn sau.
+Gồm bộ chuẩn hóa dữ liệu từ Google Sheet, API tra cứu xác thực bằng OTP, và
+widget giao diện ba màn cho mini app. Phần còn thiếu là cổng ZNS thật — xem
+mục cuối.
 
 ## Vì sao không đọc thẳng Google Sheet
 
@@ -87,6 +87,7 @@ TCS12_KHOA_BI_MAT=<khoa> node src/api/server.js 8787 out/ban-ghi.json
 | `POST /tra-cuu/bat-dau` | `loaiNnt`, `mst`, `sdt4so` | `maPhien`, `sdtDaChe`, `hetHanLuc` |
 | `POST /tra-cuu/xac-thuc` | `maPhien`, `otp` | `hoSo` đã lọc trường, `tokenXem` |
 | `POST /tra-cuu/gui-lai` | `maPhien` | `hetHanLuc` mới |
+| `GET /widget` | | giao diện tra cứu cho iframe Mineflow |
 | `GET /health` | | số hồ sơ đã nạp |
 
 Định danh thiết bị đi trong tiêu đề `x-thiet-bi`, chỉ dùng để đếm hạn mức và
@@ -117,6 +118,22 @@ Không whitelist được theo origin, nên mọi kiểm soát lạm dụng ph�
 mật mã dùng WebCrypto, nên chạy được trên Cloudflare Workers, Vercel, Deno, Bun
 và Node. Nơi đặt máy chủ chưa chốt — có thể phải đặt trong nước.
 
+## Widget tra cứu
+
+Giao diện ba màn (nhập mã số thuế → nhập OTP → kết quả), mobile-first 390px,
+nằm ở `src/widget/tra-cuu.html`.
+
+**Backend phục vụ widget, không dán thẳng vào Mineflow.** Trang Mineflow chỉ giữ
+`src/widget/nap.html` — một đoạn nạp 640 byte gọi `GET /widget`. Nhờ vậy cập
+nhật giao diện chỉ cần deploy lại backend, không phải sửa mini app, và widget
+vẫn nằm trong repo để xem lại lịch sử và kiểm thử.
+
+Widget chạy trong iframe sandbox có origin mờ nên `localStorage` có thể ném lỗi;
+định danh thiết bị vì thế có đường lui sang mã tạm trong bộ nhớ.
+
+Đã kiểm chứng bằng Chromium thật: điền mã số thuế và 4 số cuối, nhận OTP, xác
+thực, ra hồ sơ — đi hết ba màn không lỗi console.
+
 ## Gửi tin: cần ZNS, không phải ZBS
 
 `references/02-messaging.md` của repo mô tả **ZBS Template Message**
@@ -137,6 +154,7 @@ src/normalize/   text · mst · phone · wards · status · taxpayer
 src/sync/        parse-sheet (tách 2 khối, ánh xạ cột) · report
 src/core/        hash · store · ratelimit · zns · loc-ho-so · tracuu
 src/api/         http (Request/Response chuẩn Web) · server (chạy tại máy)
+src/widget/      tra-cuu (giao diện 3 màn) · nap (đoạn nạp cho Mineflow)
 src/cli/         normalize (chạy trên bản kết xuất Sheet)
-test/            37 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
+test/            38 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
 ```

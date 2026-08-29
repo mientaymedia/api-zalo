@@ -1,0 +1,13 @@
+<!doctype html><meta charset='utf-8'>
+<style>body{margin:0;font:14px/1.5 system-ui,sans-serif;color:#59667A;padding:20px;text-align:center}</style>
+<div id='n'>Đang tải…</div>
+<script>
+var API = 'https://api-tcs12.example.vn';
+fetch(API + '/widget')
+  .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+  .then(function (h) { document.open(); document.write(h); document.close(); })
+  .catch(function () {
+    document.getElementById('n').textContent =
+      'Chưa kết nối được hệ thống tra cứu. Vui lòng thử lại sau hoặc liên hệ trực tiếp Thuế cơ sở 12.';
+  });
+</script>

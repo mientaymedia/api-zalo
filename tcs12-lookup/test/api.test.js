@@ -83,10 +83,26 @@ test('thân yêu cầu hỏng trả 400 chứ không sập', async () => {
   assert.equal((await res.json()).ok, false);
 });
 
-test('đường dẫn lạ trả 404, phương thức sai trả 405', async () => {
+test('đường dẫn lạ trả 404, phương thức sai trên đường dẫn có thật trả 405', async () => {
   const { xuLy } = dungBoi();
   assert.equal((await xuLy(post('/khong-co-duong-dan-nay', {}))).status, 404);
+  assert.equal((await xuLy(new Request(`${GOC}/favicon.ico`))).status, 404,
+    'GET vào đường dẫn không tồn tại là 404, không phải 405');
   assert.equal((await xuLy(new Request(`${GOC}/tra-cuu/bat-dau`))).status, 405);
+});
+
+test('/widget phục vụ giao diện tra cứu cho iframe Mineflow', async () => {
+  const kho = new KhoTrongBoNho();
+  const xuLy = taoUngDung({
+    dichVu: new DichVuTraCuu({ kho, zns: new CongZnsGiaLap(), khoaBiMat: 'k' }),
+    kho,
+    widgetHtml: '<!doctype html><p>xin chào',
+  });
+  const res = await xuLy(new Request(`${GOC}/widget`));
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  assert.equal(res.headers.get('access-control-allow-origin'), '*');
+  assert.match(await res.text(), /xin chào/);
 });
 
 test('lỗi nghiệp vụ trả HTTP 200, mã lỗi nằm trong thân', async () => {
