@@ -74,11 +74,69 @@ hiện tại **không có cột nào chứa số điện thoại**, nên chưa h
 được. Parser đã khai sẵn bí danh cột (`Số điện thoại`, `SĐT`, `Điện thoại`,
 `Số ĐT`) — đơn vị bổ sung cột là chạy được ngay, không phải sửa code.
 
+## API tra cứu
+
+Chạy tại máy (cổng ZNS giả lập — mã OTP in ra màn hình, không gửi tin thật):
+
+```bash
+TCS12_KHOA_BI_MAT=<khoa> node src/api/server.js 8787 out/ban-ghi.json
+```
+
+| Đầu API | Vào | Ra |
+|---|---|---|
+| `POST /tra-cuu/bat-dau` | `loaiNnt`, `mst`, `sdt4so` | `maPhien`, `sdtDaChe`, `hetHanLuc` |
+| `POST /tra-cuu/xac-thuc` | `maPhien`, `otp` | `hoSo` đã lọc trường, `tokenXem` |
+| `POST /tra-cuu/gui-lai` | `maPhien` | `hetHanLuc` mới |
+| `GET /health` | | số hồ sơ đã nạp |
+
+Định danh thiết bị đi trong tiêu đề `x-thiet-bi`, chỉ dùng để đếm hạn mức và
+được băm trước khi ghi nhật ký.
+
+### Vì sao thiết kế như vậy
+
+**Mã số thuế không phải thông tin bí mật.** MST doanh nghiệp tra được công khai,
+nên chỉ nhập MST là gửi OTP thì người ngoài dò được danh sách hồ sơ của đơn vị.
+Bước khởi tạo vì thế đòi **MST kèm 4 số cuối điện thoại đã đăng ký**.
+
+**Thông báo thất bại chỉ có một.** "MST không tồn tại" và "4 số cuối sai" trả về
+mã lỗi, thông báo và mã HTTP giống hệt nhau. Phân biệt được hai trường hợp này
+là dò được danh sách.
+
+**Hạn mức.** 3 OTP/MST/giờ · 5 OTP/số điện thoại/giờ · 20 lượt/thiết bị/giờ ·
+5 lần sai OTP thì hủy phiên · 10 lần dò sai thì khóa thiết bị 24 giờ.
+
+**Lọc trường ở máy chủ, theo danh sách trắng.** Ghi chú nội bộ, số điện thoại
+đầy đủ và số giấy tờ đầy đủ không bao giờ ra khỏi máy chủ; giấy tờ chỉ còn 4 số
+cuối. Danh sách trắng nghĩa là thêm cột mới vào CSDL sẽ không vô tình rò ra API.
+
+**CORS mở `*`, không dùng cookie.** Widget chạy trong iframe sandbox của Mineflow
+nên gửi `Origin: null` — đã kiểm chứng bằng thực nghiệm trên chính mini app.
+Không whitelist được theo origin, nên mọi kiểm soát lạm dụng phải nằm ở máy chủ.
+
+**Không khóa vào nền tảng nào.** Tầng HTTP dùng `Request`/`Response` chuẩn Web và
+mật mã dùng WebCrypto, nên chạy được trên Cloudflare Workers, Vercel, Deno, Bun
+và Node. Nơi đặt máy chủ chưa chốt — có thể phải đặt trong nước.
+
+## Gửi tin: cần ZNS, không phải ZBS
+
+`references/02-messaging.md` của repo mô tả **ZBS Template Message**
+(`v3.0/oa/message/transaction`) — gửi tới `user_id` và đòi người nhận đã tương
+tác với OA trong 1 năm gần nhất. **Không dùng được cho OTP**: người nộp thuế tra
+cứu có thể chưa từng liên hệ OA, và ta chỉ có số điện thoại chứ không có user_id.
+
+Thứ cần là **ZNS** — gửi theo số điện thoại, không đòi quan tâm OA. Repo chưa có
+tài liệu ZNS, nên `CongZnsZalo` trong `src/core/zns.js` cố ý chưa cài đặt và ném
+lỗi rõ ràng. Cần: tài liệu ZNS chính thức, OA đã xác thực, và hai mẫu tin được
+Zalo duyệt (Mã xác thực, Kết quả tra cứu). Không đoán cấu trúc request — đoán sai
+thì lỗi chỉ lộ ra khi đã chạy thật.
+
 ## Cấu trúc
 
 ```
 src/normalize/   text · mst · phone · wards · status · taxpayer
 src/sync/        parse-sheet (tách 2 khối, ánh xạ cột) · report
+src/core/        hash · store · ratelimit · zns · loc-ho-so · tracuu
+src/api/         http (Request/Response chuẩn Web) · server (chạy tại máy)
 src/cli/         normalize (chạy trên bản kết xuất Sheet)
-test/            16 test, chạy bằng node:test
+test/            37 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
 ```
