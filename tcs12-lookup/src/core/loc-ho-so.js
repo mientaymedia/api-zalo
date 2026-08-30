@@ -37,8 +37,8 @@ export function locHoSo(bg) {
       thongDiep: tt.thongDiep ?? 'Vui lòng liên hệ Thuế cơ sở 12 để được hướng dẫn.',
     },
     congChucQl: bg.congChucQl || null,
-    // Chỉ 4 số cuối, đủ để chính chủ nhận ra giấy tờ của mình.
-    giayToBonSoCuoi: bg.cccd ? String(bg.cccd).replace(/\D/g, '').slice(-4) : null,
+    // Đã cắt còn 4 số ngay từ khâu chuẩn hóa, ở đây chỉ chuyển tiếp.
+    giayToBonSoCuoi: bg.giayTo4So ?? null,
   };
 }
 

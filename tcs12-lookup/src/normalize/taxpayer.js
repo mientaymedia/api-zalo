@@ -96,6 +96,12 @@ export function chuanHoaNnt(tho, nguon) {
     sdtE164: sdt?.e164 ?? null,
     sdtBonSoCuoi: sdt?.bonSoCuoi ?? null,
     congChucQl: chuanHoaO(tho.congChucQl),
+    // Chỉ giữ 4 số cuối giấy tờ. Không có chức năng nào cần số đầy đủ, nên cắt
+    // ngay tại đây để số đầy đủ không bao giờ được ghi xuống cơ sở dữ liệu.
+    giayTo4So: (() => {
+      const so = String(tho.cccd ?? '').replace(/\D/g, '');
+      return so.length >= 4 ? so.slice(-4) : null;
+    })(),
     nguonDong: dongSo,
     hopLe: !vd.some((v) => v.muc === 'loi'),
   };

@@ -85,7 +85,7 @@ TCS12_KHOA_BI_MAT=<khoa> node src/api/server.js 8787 out/ban-ghi.json
 | Đầu API | Vào | Ra |
 |---|---|---|
 | `POST /tra-cuu/bat-dau` | `loaiNnt`, `mst`, `sdt4so` | `maPhien`, `sdtDaChe`, `hetHanLuc` |
-| `POST /tra-cuu/xac-thuc` | `maPhien`, `otp` | `hoSo` đã lọc trường, `tokenXem` |
+| `POST /tra-cuu/xac-thuc` | `maPhien`, `otp` | `hoSo` đã lọc trường |
 | `POST /tra-cuu/gui-lai` | `maPhien` | `hetHanLuc` mới |
 | `GET /widget` | | giao diện tra cứu cho iframe Mineflow |
 | `GET /health` | | số hồ sơ đã nạp |
@@ -134,6 +134,34 @@ Widget chạy trong iframe sandbox có origin mờ nên `localStorage` có thể
 Đã kiểm chứng bằng Chromium thật: điền mã số thuế và 4 số cuối, nhận OTP, xác
 thực, ra hồ sơ — đi hết ba màn không lỗi console.
 
+## Kho dữ liệu
+
+Hai bản, cùng một bộ phương thức nên thay nhau được:
+
+| Bản | Dùng khi |
+|---|---|
+| `core/store.js` — `KhoTrongBoNho` | Phát triển và kiểm thử. Mất sạch khi khởi động lại |
+| `core/store-sqlite.js` — `KhoSqlite` | Chạy thật. Lược đồ ở `core/schema.sql` |
+
+Chọn SQLite vì bản tự vận hành (máy chủ trong nước) chạy được ngay, và Cloudflare
+D1 cũng là SQLite nên lược đồ dùng lại không phải sửa. Chuyển sang PostgreSQL chỉ
+cần viết lớp tương đương với đúng bộ phương thức đó.
+
+Toàn bộ luồng tra cứu — gửi OTP, xác thực, hạn mức, hết hạn phiên — có test chạy
+trên `KhoSqlite` chứ không chỉ trên bản trong bộ nhớ.
+
+### Hai điểm về dữ liệu cá nhân trong lược đồ
+
+**Không có cột số giấy tờ đầy đủ.** Bộ chuẩn hóa cắt còn 4 số cuối trước khi ghi,
+vì không chức năng nào cần số đầy đủ. Số đầy đủ không bao giờ chạm tới cơ sở dữ
+liệu, nên cũng không thể rò ra từ đó. Có test khóa lại điều này ở cấp lược đồ.
+
+**Không có cột ghi chú nội bộ.** Ghi chú của cán bộ không cần sang hệ thống tra
+cứu, nên không mang sang.
+
+**Dòng biến mất khỏi Sheet bị đánh dấu ngừng hiệu lực, không bị xóa** — tra cứu
+không ra nữa nhưng dòng vẫn còn để đối chiếu khi cần.
+
 ## Gửi tin: cần ZNS, không phải ZBS
 
 `references/02-messaging.md` của repo mô tả **ZBS Template Message**
@@ -152,9 +180,9 @@ thì lỗi chỉ lộ ra khi đã chạy thật.
 ```
 src/normalize/   text · mst · phone · wards · status · taxpayer
 src/sync/        parse-sheet (tách 2 khối, ánh xạ cột) · report
-src/core/        hash · store · ratelimit · zns · loc-ho-so · tracuu
+src/core/        hash · store · store-sqlite · schema.sql · ratelimit · zns · loc-ho-so · tracuu
 src/api/         http (Request/Response chuẩn Web) · server (chạy tại máy)
 src/widget/      tra-cuu (giao diện 3 màn) · nap (đoạn nạp cho Mineflow)
 src/cli/         normalize (chạy trên bản kết xuất Sheet)
-test/            38 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
+test/            46 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
 ```

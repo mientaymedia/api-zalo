@@ -10,7 +10,7 @@ import { chuanHoaMst } from '../normalize/mst.js';
 import { locHoSo } from './loc-ho-so.js';
 import {
   ghiNhanLuot, dangBiKhoa, SO_LAN_SAI_OTP_TOI_DA,
-  HAN_PHIEN_MS, CHO_GUI_LAI_MS, HAN_TOKEN_XEM_MS,
+  HAN_PHIEN_MS, CHO_GUI_LAI_MS,
 } from './ratelimit.js';
 
 /**
@@ -170,12 +170,10 @@ export class DichVuTraCuu {
     await this.kho.xoaPhien(maPhien);
     await this.#ghiNhatKy({ mst: p.mst, ketQua: 'tra-cuu-thanh-cong', thietBiBam: p.thietBiBam });
 
-    return {
-      ok: true,
-      hoSo: locHoSo(bg),
-      tokenXem: chuoiNgauNhien(16),
-      tokenHetHanLuc: this.dongHo() + HAN_TOKEN_XEM_MS,
-    };
+    // Không phát thêm token phiên xem: sẽ không có chỗ nào kiểm tra nó, mà một
+    // chuỗi trông như chứng chỉ nhưng không được xác thực chỉ dẫn người viết tiếp
+    // xây nhầm lên trên. Hồ sơ trả một lần, muốn xem lại thì xác thực lại.
+    return { ok: true, hoSo: locHoSo(bg) };
   }
 
   /** Gửi lại mã, có khoảng chờ và vẫn chịu hạn mức. */

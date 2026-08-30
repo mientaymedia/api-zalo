@@ -21,13 +21,12 @@ function dungBoi({ trangThai = '06' } = {}) {
       mst: MST, tenNnt: 'Công ty TNHH Một thành viên xây dựng Minh Hồng',
       maNganh: 'M7110', tenNganh: 'Hoạt động kiến trúc',
       diaChi: 'Số nhà 19, tổ 20', phuongXa: 'Phường Hòa Bình',
-      nganhNgheKd: 'XD nhà các loại', trangThai, sdt: SDT,
+      nganhNgheKd: 'XD nhà các loại', trangThai, sdt: SDT, cccd: '001199012345',
     },
     { loaiNnt: 'DN', dongSo: 9 },
   );
   banGhi.congChucQl = 'Nguyễn Văn A';
   banGhi.ghiChu = 'GHI CHÚ NỘI BỘ KHÔNG ĐƯỢC LỘ';
-  banGhi.cccd = '001199012345';
   kho.napNnt([banGhi]);
 
   const zns = new CongZnsGiaLap();
@@ -158,6 +157,13 @@ test('gửi lại làm mã cũ hết hiệu lực', async () => {
   assert.notEqual(maCu, maMoi);
   assert.equal((await dichVu.xacThuc({ maPhien: b1.maPhien, otp: maCu })).ok, false);
   assert.equal((await dichVu.xacThuc({ maPhien: b1.maPhien, otp: maMoi })).ok, true);
+});
+
+test('số giấy tờ đầy đủ không bao giờ vào bản ghi, chỉ còn 4 số cuối', () => {
+  const { banGhi } = dungBoi();
+  assert.equal(banGhi.giayTo4So, '2345');
+  assert.equal(Object.hasOwn(banGhi, 'cccd'), false, 'bản ghi không được mang số giấy tờ đầy đủ');
+  assert.equal(JSON.stringify(banGhi).includes('001199012345'), false);
 });
 
 test('hồ sơ trả ra không chứa trường nội bộ', async () => {

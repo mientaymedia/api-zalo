@@ -21,7 +21,6 @@ export const HAN_MUC = {
 export const SO_LAN_SAI_OTP_TOI_DA = 5;
 export const HAN_PHIEN_MS = 5 * 60 * 1000;      // OTP sống 5 phút
 export const CHO_GUI_LAI_MS = 60 * 1000;        // nút gửi lại mở sau 60 giây
-export const HAN_TOKEN_XEM_MS = 15 * 60 * 1000; // phiên xem kết quả 15 phút
 
 /**
  * Ghi nhận một lượt và cho biết đã vượt hạn mức chưa.
