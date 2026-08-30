@@ -134,6 +134,38 @@ Widget chạy trong iframe sandbox có origin mờ nên `localStorage` có thể
 Đã kiểm chứng bằng Chromium thật: điền mã số thuế và 4 số cuối, nhận OTP, xác
 thực, ra hồ sơ — đi hết ba màn không lỗi console.
 
+## Đồng bộ từ Google Sheet
+
+```bash
+TCS12_SA_KEY=/duong/dan/service-account.json \
+TCS12_SHEET_ID=<spreadsheetId> \
+TCS12_SHEET_RANGE='A1:Z20000' \
+TCS12_DB=/var/lib/tcs12/tcs12.db \
+TCS12_BAO_CAO=/var/log/tcs12/bao-cao.md \
+node src/cli/sync.js
+```
+
+Chạy theo lịch 15 phút một lần. Thoát với mã khác 0 khi chốt chặn an toàn chặn
+lại, để bộ lập lịch báo động thay vì âm thầm bỏ qua.
+
+**Tài khoản dịch vụ chỉ cần quyền chỉ đọc.** Chia sẻ Sheet cho `client_email` của
+nó ở quyền Viewer. Đừng dùng tài khoản cá nhân của cán bộ — người đó nghỉ việc
+hoặc đổi mật khẩu là đồng bộ chết. Phạm vi xin trong JWT là
+`spreadsheets.readonly`, không hơn.
+
+Tự ký JWT bằng WebCrypto thay vì kéo thư viện `googleapis`: chỉ cần đúng một
+luồng RS256, và giữ được tính chạy-mọi-nền-tảng của phần còn lại.
+
+### Chốt chặn an toàn
+
+Cán bộ lỡ tay lọc hoặc xóa dữ liệu trên Sheet là chuyện xảy ra được, và nếu cứ
+thế ghi đè thì cơ sở dữ liệu hỏng theo. Nếu số dòng của một khối **sụt quá 20%**
+so với những gì kho đang có, tác vụ **dừng và không ghi gì cả**, in ra lý do.
+Khi sụt giảm đúng là thực tế thì chạy lại với `--bo-qua-chot-chan`.
+
+Một khối vắng mặt hoàn toàn trong lần đọc cũng không bị quét sạch — đọc thiếu
+khối hộ kinh doanh thì dữ liệu hộ kinh doanh vẫn còn nguyên.
+
 ## Kho dữ liệu
 
 Hai bản, cùng một bộ phương thức nên thay nhau được:
@@ -180,9 +212,10 @@ thì lỗi chỉ lộ ra khi đã chạy thật.
 ```
 src/normalize/   text · mst · phone · wards · status · taxpayer
 src/sync/        parse-sheet (tách 2 khối, ánh xạ cột) · report
+                 google-auth (JWT tài khoản dịch vụ) · sheets · dong-bo
 src/core/        hash · store · store-sqlite · schema.sql · ratelimit · zns · loc-ho-so · tracuu
 src/api/         http (Request/Response chuẩn Web) · server (chạy tại máy)
 src/widget/      tra-cuu (giao diện 3 màn) · nap (đoạn nạp cho Mineflow)
-src/cli/         normalize (chạy trên bản kết xuất Sheet)
-test/            46 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
+src/cli/         normalize (chạy trên bản kết xuất Sheet) · sync (đồng bộ thật)
+test/            55 test, chạy bằng node:test, không phụ thuộc thư viện ngoài
 ```
