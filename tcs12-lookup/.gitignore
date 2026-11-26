@@ -1,0 +1,5 @@
+# Dữ liệu người nộp thuế là dữ liệu cá nhân — KHÔNG commit vào repo.
+data/
+out/
+node_modules/
+*.local.json

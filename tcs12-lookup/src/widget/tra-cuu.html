@@ -1,0 +1,269 @@
+<!doctype html><meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Tra cứu thông tin đăng ký thuế</title>
+<style>
+:root{
+  --xanh:#1D4F91; --xanh-nhat:#E4ECF7; --muc:#101A2B; --mo:#59667A;
+  --vien:#D9E1EC; --nen:#F6F8FB; --the:#fff;
+  --do:#A63229; --do-nhat:#F7E7E5; --luc:#1B6B4C; --luc-nhat:#E1F0E9;
+  --vang:#8A5A12; --vang-nhat:#F8EEDC;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--muc);
+  font:15px/1.55 'Be Vietnam Pro',system-ui,-apple-system,'Segoe UI',sans-serif}
+.khung{padding:16px;max-width:390px;margin:0 auto}
+h1{font-size:19px;line-height:1.25;margin:0 0 6px}
+.dan{font-size:13px;color:var(--mo);margin:0 0 18px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 6px}
+.goiy{font-size:12px;color:var(--mo);font-weight:400;margin:4px 0 0}
+input{width:100%;padding:12px 13px;font-size:16px;border:1px solid var(--vien);
+  border-radius:8px;background:var(--the);color:var(--muc);font-family:inherit}
+input:focus{outline:2px solid var(--xanh);outline-offset:-1px;border-color:var(--xanh)}
+.o{margin:0 0 16px}
+.nhom{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 18px}
+.nhom button{padding:14px 10px;border:1px solid var(--vien);background:var(--the);
+  border-radius:8px;font:inherit;font-size:13px;font-weight:600;color:var(--muc);
+  cursor:pointer;min-height:56px;line-height:1.3}
+.nhom button[aria-pressed='true']{border-color:var(--xanh);background:var(--xanh-nhat);color:var(--xanh)}
+.chinh{width:100%;padding:14px;border:0;border-radius:8px;background:var(--xanh);
+  color:#fff;font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:48px}
+.chinh:disabled{opacity:.5;cursor:default}
+.phu{width:100%;padding:11px;border:1px solid var(--vien);border-radius:8px;
+  background:transparent;color:var(--xanh);font:inherit;font-size:14px;font-weight:600;
+  cursor:pointer;margin-top:10px;min-height:44px}
+.phu:disabled{color:var(--mo);cursor:default}
+.bao{padding:12px 14px;border-radius:8px;font-size:13.5px;margin:0 0 16px;display:none}
+.bao.hien{display:block}
+.bao.loi{background:var(--do-nhat);color:var(--do)}
+.bao.on{background:var(--luc-nhat);color:var(--luc)}
+.the{background:var(--the);border:1px solid var(--vien);border-radius:10px;
+  padding:16px;margin:0 0 14px}
+.the h2{font-size:16px;margin:0 0 3px;line-height:1.3}
+.mst{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px;color:var(--mo)}
+.dong{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--vien);font-size:13.5px}
+.dong .k{color:var(--mo);flex:0 0 108px}
+.dong .v{flex:1;min-width:0}
+.c-on,.c-cho,.c-lam{display:block;font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:6px;line-height:1.4}
+.c-on{background:var(--luc-nhat);color:var(--luc)}
+.c-cho{background:var(--vang-nhat);color:var(--vang)}
+.c-lam{background:var(--do-nhat);color:var(--do)}
+.viec{border:1px solid var(--do);background:var(--do-nhat);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.viec b{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--do);margin:0 0 7px}
+.viec p{margin:0;font-size:14px;line-height:1.5}
+.dem{text-align:center;font-size:13px;color:var(--mo);margin:12px 0 0}
+.man{display:none}
+.man.hien{display:block}
+.lui{background:none;border:0;color:var(--xanh);font:inherit;font-size:13.5px;
+  padding:8px 0;cursor:pointer;margin-bottom:6px}
+</style>
+
+<div class='khung'>
+
+  <section id='man1' class='man hien'>
+    <h1>Tra cứu thông tin đăng ký thuế</h1>
+    <p class='dan'>Thuế cơ sở 12 tỉnh Phú Thọ</p>
+    <div id='bao1' class='bao loi'></div>
+
+    <label>Bạn tra cứu với tư cách</label>
+    <div class='nhom'>
+      <button type='button' id='nDN' aria-pressed='true'>Doanh nghiệp,<br>tổ chức</button>
+      <button type='button' id='nHKD' aria-pressed='false'>Hộ kinh doanh,<br>cá nhân</button>
+    </div>
+
+    <div class='o'>
+      <label for='mst'>Mã số thuế</label>
+      <input id='mst' inputmode='numeric' autocomplete='off' maxlength='14' placeholder='10 hoặc 13 chữ số'>
+    </div>
+
+    <div class='o'>
+      <label for='bon'>4 số cuối điện thoại</label>
+      <input id='bon' inputmode='numeric' autocomplete='off' maxlength='4' placeholder='••••'>
+      <p class='goiy'>Là số điện thoại bạn đã đăng ký với cơ quan thuế. Mã xác thực sẽ gửi tới số này.</p>
+    </div>
+
+    <button type='button' class='chinh' id='gui'>Gửi mã xác thực</button>
+  </section>
+
+  <section id='man2' class='man'>
+    <button type='button' class='lui' id='lui2'>← Quay lại</button>
+    <h1>Nhập mã xác thực</h1>
+    <p class='dan'>Chúng tôi đã gửi mã 6 số tới <b id='sdt'></b> qua Zalo.</p>
+    <div id='bao2' class='bao loi'></div>
+
+    <div class='o'>
+      <label for='otp'>Mã xác thực</label>
+      <input id='otp' inputmode='numeric' autocomplete='one-time-code' maxlength='6'
+             placeholder='••••••' style='letter-spacing:.4em;text-align:center;font-size:22px'>
+    </div>
+
+    <button type='button' class='chinh' id='xacthuc'>Xác nhận</button>
+    <button type='button' class='phu' id='guilai' disabled>Gửi lại mã</button>
+    <p class='dem' id='dem'></p>
+  </section>
+
+  <section id='man3' class='man'>
+    <div id='viec' class='viec' style='display:none'><b>Việc cần làm</b><p id='viecND'></p></div>
+    <div class='the'>
+      <h2 id='ten'></h2>
+      <p class='mst' id='mstRa'></p>
+      <div id='chiTiet'></div>
+    </div>
+    <button type='button' class='phu' id='xong'>Tra cứu hồ sơ khác</button>
+  </section>
+
+</div>
+
+<script>
+// Địa chỉ backend. Sửa lại trước khi phát hành.
+var API = 'https://api-tcs12.example.vn';
+
+var $ = function (id) { return document.getElementById(id); };
+var loai = 'DN', maPhien = null, hetHan = 0, moGuiLai = 0, bo = null;
+
+// Định danh thiết bị chỉ để đếm hạn mức. Iframe sandbox có origin mờ nên
+// localStorage có thể ném lỗi — khi đó dùng mã tạm trong bộ nhớ.
+var thietBi = (function () {
+  try {
+    var k = localStorage.getItem('tcs12-tb');
+    if (!k) { k = 'tb-' + Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('tcs12-tb', k); }
+    return k;
+  } catch (e) {
+    return 'tam-' + Math.random().toString(36).slice(2);
+  }
+})();
+
+function hienMan(n) {
+  ['man1', 'man2', 'man3'].forEach(function (m, i) {
+    $(m).className = 'man' + (i === n - 1 ? ' hien' : '');
+  });
+  window.scrollTo(0, 0);
+}
+
+function bao(o, chu, kieu) {
+  var e = $(o);
+  if (!chu) { e.className = 'bao'; e.textContent = ''; return; }
+  e.className = 'bao hien ' + (kieu || 'loi');
+  e.textContent = chu;
+}
+
+function chiSo(e) {
+  e.addEventListener('input', function () { e.value = e.value.replace(/\D/g, ''); });
+}
+chiSo($('mst')); chiSo($('bon')); chiSo($('otp'));
+
+$('nDN').onclick = function () { loai = 'DN'; $('nDN').setAttribute('aria-pressed', 'true'); $('nHKD').setAttribute('aria-pressed', 'false'); };
+$('nHKD').onclick = function () { loai = 'HKD'; $('nHKD').setAttribute('aria-pressed', 'true'); $('nDN').setAttribute('aria-pressed', 'false'); };
+
+async function goi(duongDan, than) {
+  var r = await fetch(API + duongDan, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-thiet-bi': thietBi },
+    body: JSON.stringify(than),
+  });
+  return r.json();
+}
+
+function batDem() {
+  clearInterval(bo);
+  function nhip() {
+    var conHan = Math.max(0, Math.ceil((hetHan - Date.now()) / 1000));
+    var conGui = Math.max(0, Math.ceil((moGuiLai - Date.now()) / 1000));
+    $('guilai').disabled = conGui > 0;
+    $('guilai').textContent = conGui > 0 ? 'Gửi lại mã sau ' + conGui + ' giây' : 'Gửi lại mã';
+    $('dem').textContent = conHan > 0
+      ? 'Mã còn hiệu lực ' + Math.floor(conHan / 60) + ':' + String(conHan % 60).padStart(2, '0')
+      : 'Mã đã hết hiệu lực.';
+    if (conHan <= 0 && conGui <= 0) clearInterval(bo);
+  }
+  nhip();            // chạy ngay, đừng để người dùng nhìn ô trống nửa giây
+  bo = setInterval(nhip, 500);
+}
+
+$('gui').onclick = async function () {
+  bao('bao1', '');
+  var mst = $('mst').value, bon = $('bon').value;
+  if (mst.length !== 10 && mst.length !== 13) { return bao('bao1', 'Mã số thuế phải gồm 10 hoặc 13 chữ số.'); }
+  if (bon.length !== 4) { return bao('bao1', 'Vui lòng nhập đủ 4 số cuối điện thoại.'); }
+
+  this.disabled = true; this.textContent = 'Đang gửi…';
+  try {
+    var kq = await goi('/tra-cuu/bat-dau', { loaiNnt: loai, mst: mst, sdt4so: bon });
+    if (!kq.ok) return bao('bao1', kq.thongBao || 'Không thực hiện được. Vui lòng thử lại.');
+    maPhien = kq.maPhien; hetHan = kq.hetHanLuc; moGuiLai = Date.now() + (kq.guiLaiSau || 60000);
+    $('sdt').textContent = kq.sdtDaChe;
+    $('otp').value = ''; bao('bao2', ''); hienMan(2); batDem(); $('otp').focus();
+  } catch (e) {
+    bao('bao1', 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng rồi thử lại.');
+  } finally {
+    this.disabled = false; this.textContent = 'Gửi mã xác thực';
+  }
+};
+
+$('xacthuc').onclick = async function () {
+  bao('bao2', '');
+  if ($('otp').value.length !== 6) return bao('bao2', 'Mã xác thực gồm 6 chữ số.');
+  this.disabled = true; this.textContent = 'Đang kiểm tra…';
+  try {
+    var kq = await goi('/tra-cuu/xac-thuc', { maPhien: maPhien, otp: $('otp').value });
+    if (!kq.ok) {
+      if (kq.ma === 'phien-het-han' || kq.ma === 'phien-bi-huy') {
+        bao('bao1', kq.thongBao); clearInterval(bo); return hienMan(1);
+      }
+      return bao('bao2', kq.thongBao);
+    }
+    clearInterval(bo); veHoSo(kq.hoSo); hienMan(3);
+  } catch (e) {
+    bao('bao2', 'Không kết nối được máy chủ. Vui lòng thử lại.');
+  } finally {
+    this.disabled = false; this.textContent = 'Xác nhận';
+  }
+};
+
+$('guilai').onclick = async function () {
+  bao('bao2', '');
+  this.disabled = true;
+  try {
+    var kq = await goi('/tra-cuu/gui-lai', { maPhien: maPhien });
+    if (!kq.ok) return bao('bao2', kq.thongBao);
+    hetHan = kq.hetHanLuc; moGuiLai = Date.now() + (kq.guiLaiSau || 60000);
+    bao('bao2', 'Đã gửi lại mã xác thực.', 'on');
+    batDem();
+  } catch (e) {
+    bao('bao2', 'Không gửi lại được. Vui lòng thử lại.');
+  }
+};
+
+$('lui2').onclick = function () { clearInterval(bo); bao('bao1', ''); hienMan(1); };
+$('xong').onclick = function () { $('mst').value = ''; $('bon').value = ''; bao('bao1', ''); hienMan(1); };
+
+function dong(k, v) {
+  if (!v) return '';
+  var an = document.createElement('div');
+  an.textContent = v;
+  return '<div class=dong><span class=k>' + k + '</span><span class=v>' + an.innerHTML + '</span></div>';
+}
+
+function veHoSo(h) {
+  $('ten').textContent = h.tenNnt || '';
+  $('mstRa').textContent = 'MST ' + h.mst;
+
+  var tt = h.trangThai || {};
+  var lop = tt.mucDo === 'binh-thuong' ? 'c-on' : (tt.canHanhDong ? 'c-lam' : 'c-cho');
+  var an = document.createElement('div'); an.textContent = tt.ten || '';
+
+  var dc = [(h.diaChi || {}).chiTiet, (h.diaChi || {}).phuongXa].filter(Boolean).join(', ');
+  $('chiTiet').innerHTML =
+    '<div class=dong><span class=k>Trạng thái</span><span class=v><span class=' + lop + '>'
+      + an.innerHTML + '</span></span></div>'
+    + dong('Địa chỉ', dc)
+    + dong('Ngành nghề', (h.nganhNghe || {}).ten)
+    + dong('Công chức QL', h.congChucQl);
+
+  if (tt.canHanhDong) {
+    $('viecND').textContent = tt.thongDiep;
+    $('viec').style.display = 'block';
+  } else {
+    $('viec').style.display = 'none';
+  }
+}
+</script>

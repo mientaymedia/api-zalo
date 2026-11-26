@@ -1,0 +1,14 @@
+{
+  "name": "tcs12-lookup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Chuẩn hóa và đồng bộ dữ liệu người nộp thuế cho Zalo Mini App Thuế cơ sở 12 tỉnh Phú Thọ",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "test": "node --test --no-warnings \"test/*.test.js\"",
+    "normalize": "node src/cli/normalize.js"
+  }
+}
